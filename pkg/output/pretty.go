@@ -62,9 +62,9 @@ func (o *prettyo) Write(result validator.Result) error {
 	case validator.Error:
 		fmt.Fprintf(o.w, "%s%s%s %s: ", cRed, multiplicationSign, reset, result.Resource.Path)
 		if sig.Kind != "" && sig.Name != "" {
-			fmt.Fprintf(o.w, "%s%s failed validation: %s %s%s\n", cRed, sig.Kind, sig.Name, result.Err.Error(), reset)
+			fmt.Fprintf(o.w, "%s%s %s failed validation: %s%s\n", cRed, sig.Kind, sig.Name, result.Err.Error(), reset)
 		} else {
-			fmt.Fprintf(o.w, "%sfailed validation: %s %s%s\n", cRed, sig.Name, result.Err.Error(), reset)
+			fmt.Fprintf(o.w, "%sfailed validation: %s%s\n", cRed, result.Err.Error(), reset)
 		}
 		o.nErrors++
 	case validator.Skipped:

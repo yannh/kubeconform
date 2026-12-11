@@ -87,7 +87,7 @@ func New(schemaLocation string, cacheFolder string, strict bool, skipTLS bool, d
 			return nil, fmt.Errorf("failed opening cache folder %s: %s", cacheFolder, err)
 		}
 		if !fi.IsDir() {
-			return nil, fmt.Errorf("cache folder %s is not a directory", err)
+			return nil, fmt.Errorf("cache folder %s is not a directory", cacheFolder)
 		}
 
 		c = cache.NewOnDiskCache(cacheFolder)

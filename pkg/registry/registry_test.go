@@ -1,6 +1,8 @@
 package registry
 
 import (
+	"fmt"
+	"os"
 	"testing"
 )
 
@@ -54,5 +56,19 @@ func TestSchemaPath(t *testing.T) {
 		if got != testCase.expected {
 			t.Errorf("%d - got %s, expected %s", i+1, got, testCase.expected)
 		}
+	}
+}
+
+func TestNewCacheFolderIsNotADirectory(t *testing.T) {
+	f, err := os.CreateTemp(t.TempDir(), "cache")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+
+	_, err = New("default", f.Name(), false, false, false)
+	expected := fmt.Sprintf("cache folder %s is not a directory", f.Name())
+	if err == nil || err.Error() != expected {
+		t.Errorf("expected error %q, got %v", expected, err)
 	}
 }

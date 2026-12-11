@@ -106,6 +106,9 @@ func FromFlags(progName string, args []string) (Config, string, error) {
 	}
 
 	err := flags.Parse(args)
+	if err == nil && c.NumberOfWorkers < 1 {
+		err = fmt.Errorf("invalid value %d for -n: the number of goroutines must be at least 1", c.NumberOfWorkers)
+	}
 
 	c.SkipKinds = splitCSV(skipKindsCSV)
 	c.RejectKinds = splitCSV(rejectKindsCSV)

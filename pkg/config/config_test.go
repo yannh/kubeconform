@@ -162,3 +162,15 @@ func TestFromFlags(t *testing.T) {
 		}
 	}
 }
+
+func TestFromFlagsRejectsInvalidNumberOfWorkers(t *testing.T) {
+	for _, n := range []string{"0", "-1"} {
+		if _, _, err := FromFlags("kubeconform", []string{"-n", n}); err == nil {
+			t.Errorf("-n %s: expected an error, got nil", n)
+		}
+	}
+
+	if _, _, err := FromFlags("kubeconform", []string{"-n", "1"}); err != nil {
+		t.Errorf("-n 1: expected no error, got %s", err)
+	}
+}

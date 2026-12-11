@@ -2,6 +2,7 @@ package output
 
 import (
 	"bytes"
+	"fmt"
 	"testing"
 
 	"github.com/yannh/kubeconform/pkg/resource"
@@ -67,6 +68,44 @@ metadata:
 			},
 			"\033[32m✔\033[0m deployment.yml: \033[32mDeployment my-app is valid\033[0m\n" +
 				"Summary: 1 resource found in 1 file - Valid: 1, Invalid: 0, Errors: 0, Skipped: 0\n",
+		},
+		{
+			"a deployment that failed validation",
+			false,
+			false,
+			false,
+			[]validator.Result{
+				{
+					Resource: resource.Resource{
+						Path: "deployment.yml",
+						Bytes: []byte(`apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: "my-app"
+`),
+					},
+					Status: validator.Error,
+					Err:    fmt.Errorf("could not find schema for Deployment"),
+				},
+			},
+			"\033[31m✖\033[0m deployment.yml: \033[31mDeployment my-app failed validation: could not find schema for Deployment\033[0m\n",
+		},
+		{
+			"a resource without a name that failed validation",
+			false,
+			false,
+			false,
+			[]validator.Result{
+				{
+					Resource: resource.Resource{
+						Path:  "deployment.yml",
+						Bytes: []byte(`kind: Deployment`),
+					},
+					Status: validator.Error,
+					Err:    fmt.Errorf("error while parsing: missing 'apiVersion' key"),
+				},
+			},
+			"\033[31m✖\033[0m deployment.yml: \033[31mfailed validation: error while parsing: missing 'apiVersion' key\033[0m\n",
 		},
 	} {
 		w := new(bytes.Buffer)
